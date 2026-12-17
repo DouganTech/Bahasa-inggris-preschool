@@ -2,11 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ExamWorkspace } from './components/ExamWorkspace';
 import { LandingView } from './components/LandingView';
 import { ResultView } from './components/ResultView';
-import { EXAM_SESSIONS, getSessionById } from './data/sessions';
+import {
+  EXAM_SESSIONS,
+  createRandomizedSession,
+  getSessionById,
+} from './data/sessions';
 import {
   EXAM_DURATION_SECONDS,
   ExamHistoryEntry,
   ExamScoreSummary,
+  ExamSession,
   MAX_AUDIO_REPLAYS,
   calculateExamResults,
 } from './types/exam';
@@ -21,7 +26,9 @@ type AppScreen = 'LANDING' | 'ACTIVE_EXAM' | 'RESULT_VIEW';
 
 export default function App() {
   const [screen, setScreen] = useState<AppScreen>('LANDING');
-  const [activeSessionId, setActiveSessionId] = useState<number>(1);
+  const [activeSession, setActiveSession] = useState<ExamSession>(
+    () => EXAM_SESSIONS[0]
+  );
   const [usedFallbackNotice, setUsedFallbackNotice] = useState<boolean>(false);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [playCounts, setPlayCounts] = useState<Record<number, number>>({});
@@ -38,11 +45,6 @@ export default function App() {
 
   const hasSubmittedRef = useRef(false);
 
-  const activeSession = useMemo(
-    () => getSessionById(activeSessionId).session,
-    [activeSessionId]
-  );
-
   const otherSession = useMemo(
     () =>
       EXAM_SESSIONS.find((s) => s.id !== activeSession.id) ?? EXAM_SESSIONS[0],
@@ -52,8 +54,9 @@ export default function App() {
   const startSession = useCallback((sessionId: number) => {
     stopSpeech();
     const { session, usedFallback } = getSessionById(sessionId);
+    const randomizedSession = createRandomizedSession(session);
     hasSubmittedRef.current = false;
-    setActiveSessionId(session.id);
+    setActiveSession(randomizedSession);
     setUsedFallbackNotice(usedFallback);
     setAnswers({});
     setPlayCounts({});
