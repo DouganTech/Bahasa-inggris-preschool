@@ -72,7 +72,8 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
   const [showExitModal, setShowExitModal] = useState(false);
   const [showMobileNav, setShowMobileNav] = useState(false);
 
-  const speechAvailable = isSpeechSupported() && !ttsFailed;
+  const browserSupportsSpeech = isSpeechSupported();
+  const speechAvailable = browserSupportsSpeech && !ttsFailed;
   const currentQuestion = allQuestions[currentIndex];
   const currentPart: QuestionPart = currentQuestion.part;
 
@@ -84,6 +85,7 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
   useEffect(() => {
     stopSpeech();
     setIsSpeaking(false);
+    setTtsFailed(false);
   }, [currentIndex, session.id]);
 
   useEffect(() => {
@@ -109,6 +111,8 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
     if (used >= MAX_AUDIO_REPLAYS) {
       return;
     }
+
+    setTtsFailed(false);
 
     const started = speakEnglish({
       text: currentQuestion.audioText,
@@ -370,10 +374,10 @@ export const ExamWorkspace: React.FC<ExamWorkspaceProps> = ({
                 <div className="flex flex-wrap items-center gap-4">
                   <button
                     type="button"
-                    disabled={isAudioDisabled || !speechAvailable}
+                    disabled={isAudioDisabled || !browserSupportsSpeech}
                     onClick={handlePlayAudio}
                     className={`inline-flex min-h-[56px] items-center justify-center gap-3 rounded-2xl px-6 py-3 font-display text-lg font-semibold transition-colors whitespace-nowrap ${
-                      isAudioDisabled || !speechAvailable
+                      isAudioDisabled || !browserSupportsSpeech
                         ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
                         : 'bg-rose-600 text-white hover:bg-rose-700 cursor-pointer shadow-xs'
                     }`}
