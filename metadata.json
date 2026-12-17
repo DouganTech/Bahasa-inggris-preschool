@@ -1,0 +1,6 @@
+{
+  "name": "Pre School 1A Interactive Exam Simulator",
+  "description": "Simulasi ujian bahasa Inggris interaktif Achievement Test Pre School 1A (Lesson 1–6) dengan timer 60 menit, audio Listening TTS, penilaian berbobot, dan analisis per materi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
